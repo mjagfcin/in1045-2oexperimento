@@ -1,0 +1,17 @@
+{
+  "name": "sistema-tests",
+  "version": "1.0.0",
+  "scripts": {
+    "test": "cucumber-js",
+    "test:watch": "cucumber-js --watch"
+  },
+  "dependencies": {
+    "@cucumber/cucumber": "^9.5.1",
+    "axios": "^1.6.7",
+    "typescript": "^5.3.3"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.17",
+    "ts-node": "^10.9.2"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "sistema-avaliacao-root",
+  "version": "1.0.0",
+  "description": "Sistema de Avaliação de Alunos - Monorepo",
+  "private": true,
+  "scripts": {
+    "install-all": "npm install && cd client && npm install && cd ../server && npm install && cd ../tests && npm install",
+    "build": "cd client && npm run build && cd ../server && npm run build",
+    "dev:server": "cd server && npm run dev",
+    "dev:client": "cd client && npm run dev",
+    "test": "cd tests && npm test",
+    "test:watch": "cd tests && npm run test:watch"
+  },
+  "keywords": ["avaliacao", "alunos", "turmas", "metas"],
+  "author": "IN1045 - 2o Experimento",
+  "license": "MIT"
+}
