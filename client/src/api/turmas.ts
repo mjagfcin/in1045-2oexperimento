@@ -11,7 +11,7 @@ export interface Turma {
   topico: string;
   ano: number;
   semestre: number;
-  alunos: string[];
+  alunos: (string | { _id: string; nome: string; cpf: string })[]; // Pode ser IDs ou objetos populados
   avaliacoes: Avaliacao[];
   criadoEm?: Date;
   atualizadoEm?: Date;

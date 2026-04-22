@@ -81,7 +81,8 @@ export const matricularAluno = async (req: Request, res: Response) => {
     }
     turma.alunos.push(alunoId as any);
     await turma.save();
-    res.json(turma);
+    const turmaPopulada = await Turma.findById(id).populate('alunos', 'nome cpf');
+    res.json(turmaPopulada);
   } catch (error) {
     if (error instanceof z.ZodError) {
       return res.status(400).json({ message: 'Dados inválidos', code: 'VALIDACAO_ERRO', errors: error.errors });
@@ -102,7 +103,8 @@ export const desmatricularAluno = async (req: Request, res: Response) => {
     }
     turma.alunos = turma.alunos.filter(a => a.toString() !== alunoId);
     await turma.save();
-    res.json(turma);
+    const turmaPopulada = await Turma.findById(id).populate('alunos', 'nome cpf');
+    res.json(turmaPopulada);
   } catch (error) {
     if (error instanceof z.ZodError) {
       return res.status(400).json({ message: 'IDs inválidos', code: 'VALIDACAO_ERRO', errors: (error as z.ZodError).errors });

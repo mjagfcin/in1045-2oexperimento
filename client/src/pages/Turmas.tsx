@@ -199,13 +199,17 @@ const Turmas = () => {
                   <ul className="divide-y">
                     {turmas
                       ?.find((t) => t._id === turmaSelecionada)
-                      ?.alunos.map((alunoId) => {
-                        const aluno = alunos?.find((a) => a._id === alunoId);
+                      ?.alunos.map((alunoItem) => {
+                        // alunoItem pode ser um objeto populado ou um ID string
+                        const alunoId = typeof alunoItem === 'string' ? alunoItem : (alunoItem as any)._id;
+                        const nome = typeof alunoItem === 'string' 
+                          ? alunos?.find((a) => a._id === alunoItem)?.nome || 'Aluno desconhecido'
+                          : (alunoItem as any).nome || 'Aluno desconhecido';
                         return (
                           <li key={alunoId} className="px-4 py-3 flex justify-between items-center">
-                            <span>{aluno?.nome || 'Aluno desconhecido'}</span>
+                            <span>{nome}</span>
                             <button
-                              onClick={() => handleDesmatricular(turmaSelecionada, alunoId as string)}
+                              onClick={() => handleDesmatricular(turmaSelecionada, alunoId)}
                               className="bg-red-500 text-white px-2 py-1 rounded text-xs hover:bg-red-600"
                             >
                               Desmatricular
