@@ -5,6 +5,10 @@ import mongoose from 'mongoose';
 import alunosRouter from './routes/alunos';
 import turmasRouter from './routes/turmas';
 import metasRouter from './routes/metas';
+import './models/aluno'; // Importar modelos para populate funcionar
+import './models/turma';
+import './models/meta';
+import './models/notificacao';
 import './jobs/notificacoesDiarias'; // Importar job de notificações
 
 dotenv.config();

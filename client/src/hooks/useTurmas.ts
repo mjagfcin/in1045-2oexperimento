@@ -47,8 +47,21 @@ export const useMatricularAluno = () => {
   return useMutation({
     mutationFn: ({ turmaId, alunoId }: { turmaId: string; alunoId: string }) =>
       turmasAPI.matricularAluno(turmaId, alunoId),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['turmas'] });
+    onSuccess: (turmaAtualizada) => {
+      // Atualizar diretamente o cache com a turma retornada
+      queryClient.setQueryData(['turmas'], (oldData: any) => {
+        if (!oldData) return [turmaAtualizada];
+        const existingIndex = oldData.findIndex((t: any) => t._id === turmaAtualizada._id);
+        if (existingIndex >= 0) {
+          // Substituir a turma existente
+          const newData = [...oldData];
+          newData[existingIndex] = turmaAtualizada;
+          return newData;
+        } else {
+          // Adicionar nova turma (caso não exista)
+          return [...oldData, turmaAtualizada];
+        }
+      });
     },
   });
 };
@@ -58,8 +71,21 @@ export const useDesmatricularAluno = () => {
   return useMutation({
     mutationFn: ({ turmaId, alunoId }: { turmaId: string; alunoId: string }) =>
       turmasAPI.desmatricularAluno(turmaId, alunoId),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['turmas'] });
+    onSuccess: (turmaAtualizada) => {
+      // Atualizar diretamente o cache com a turma retornada
+      queryClient.setQueryData(['turmas'], (oldData: any) => {
+        if (!oldData) return [turmaAtualizada];
+        const existingIndex = oldData.findIndex((t: any) => t._id === turmaAtualizada._id);
+        if (existingIndex >= 0) {
+          // Substituir a turma existente
+          const newData = [...oldData];
+          newData[existingIndex] = turmaAtualizada;
+          return newData;
+        } else {
+          // Adicionar nova turma (caso não exista)
+          return [...oldData, turmaAtualizada];
+        }
+      });
     },
   });
 };
