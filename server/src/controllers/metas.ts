@@ -62,3 +62,13 @@ export const removerMeta = async (req: Request, res: Response) => {
     res.status(500).json({ message: 'Erro ao remover meta', code: 'REMOVER_META_ERRO' });
   }
 };
+
+// Limpar todas as metas (para testes)
+export const limparMetas = async (_req: Request, res: Response) => {
+  try {
+    await Meta.deleteMany({});
+    res.json({ message: 'Todas as metas removidas' });
+  } catch (error) {
+    res.status(500).json({ message: 'Erro ao limpar metas', code: 'LIMPAR_METAS_ERRO' });
+  }
+};

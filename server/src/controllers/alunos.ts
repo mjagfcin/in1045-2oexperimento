@@ -81,3 +81,13 @@ export const removerAluno = async (req: Request, res: Response) => {
     res.status(500).json({ message: 'Erro ao remover aluno', code: 'REMOVER_ALUNO_ERRO' });
   }
 };
+
+// Limpar todos os alunos (para testes)
+export const limparAlunos = async (_req: Request, res: Response) => {
+  try {
+    await Aluno.deleteMany({});
+    res.json({ message: 'Todos os alunos removidos' });
+  } catch (error) {
+    res.status(500).json({ message: 'Erro ao limpar alunos', code: 'LIMPAR_ALUNOS_ERRO' });
+  }
+};

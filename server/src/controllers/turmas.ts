@@ -166,3 +166,13 @@ export const salvarAvaliacao = async (req: Request, res: Response) => {
     res.status(500).json({ message: 'Erro ao salvar avaliação', code: 'SALVAR_AVALIACAO_ERRO' });
   }
 };
+
+// Limpar todas as turmas (para testes)
+export const limparTurmas = async (_req: Request, res: Response) => {
+  try {
+    await Turma.deleteMany({});
+    res.json({ message: 'Todas as turmas removidas' });
+  } catch (error) {
+    res.status(500).json({ message: 'Erro ao limpar turmas', code: 'LIMPAR_TURMAS_ERRO' });
+  }
+};

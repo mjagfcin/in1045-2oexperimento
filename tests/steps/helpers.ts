@@ -1,1 +1,84 @@
-import axios from 'axios';\n\nconst API_URL = 'http://localhost:3001/api';\n\nexport const apiClient = axios.create({\n  baseURL: API_URL,\n  headers: {\n    'Content-Type': 'application/json',\n  },\n});\n\nexport interface TestContext {\n  alunos: Record<string, any>;\n  turmas: Record<string, any>;\n  metas: Record<string, any>;\n  respostaAtual: any;\n  erroAtual: any;\n  alunosNaTurma: string[];\n}\n\nexport const contextoTeste: TestContext = {\n  alunos: {},\n  turmas: {},\n  metas: {},\n  respostaAtual: null,\n  erroAtual: null,\n  alunosNaTurma: [],\n};\n\nexport const limparBanco = async () => {\n  // Limpar alunos\n  const alunos = await apiClient.get('/alunos');\n  for (const aluno of alunos.data) {\n    try {\n      await apiClient.delete(`/alunos/${aluno._id}?force=true`);\n    } catch (e) {\n      // Ignorar erros\n    }\n  }\n\n  // Limpar turmas\n  const turmas = await apiClient.get('/turmas');\n  for (const turma of turmas.data) {\n    try {\n      await apiClient.delete(`/turmas/${turma._id}`);\n    } catch (e) {\n      // Ignorar erros\n    }\n  }\n\n  // Limpar metas\n  const metas = await apiClient.get('/metas');\n  for (const meta of metas.data) {\n    try {\n      await apiClient.delete(`/metas/${meta._id}`);\n    } catch (e) {\n      // Ignorar erros\n    }\n  }\n\n  // Limpar contexto\n  contextoTeste.alunos = {};\n  contextoTeste.turmas = {};\n  contextoTeste.metas = {};\n  contextoTeste.respostaAtual = null;\n  contextoTeste.erroAtual = null;\n  contextoTeste.alunosNaTurma = [];\n};
+import axios from 'axios';
+
+const API_URL = 'http://localhost:3001/api';
+
+export const apiClient = axios.create({
+  baseURL: API_URL,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+});
+
+export interface TestContext {
+  alunos: Record<string, any>;
+  turmas: Record<string, any>;
+  metas: Record<string, any>;
+  respostaAtual: any;
+  erroAtual: any;
+  alunosNaTurma: string[];
+}
+
+export const contextoTeste: TestContext = {
+  alunos: {},
+  turmas: {},
+  metas: {},
+  respostaAtual: null,
+  erroAtual: null,
+  alunosNaTurma: [],
+};
+
+export const limparBanco = async () => {
+  try {
+    // Limpar alunos
+    await apiClient.delete('/alunos?force=true');
+  } catch (e) {
+    // Ignorar erros
+  }
+
+  try {
+    // Limpar turmas
+    await apiClient.delete('/turmas');
+  } catch (e) {
+    // Ignorar erros
+  }
+
+  try {
+    // Limpar metas
+    await apiClient.delete('/metas');
+  } catch (e) {
+    // Ignorar erros
+  }
+
+  // Limpar contexto
+  contextoTeste.alunos = {};
+  contextoTeste.turmas = {};
+  contextoTeste.metas = {};
+  contextoTeste.respostaAtual = null;
+  contextoTeste.erroAtual = null;
+  contextoTeste.alunosNaTurma = [];
+};
+
+// Função para gerar CPF válido
+export const gerarCPFValido = (): string => {
+  // Gera 9 dígitos aleatórios
+  const cpf = Array.from({ length: 9 }, () => Math.floor(Math.random() * 10));
+
+  // Calcula primeiro dígito verificador
+  let soma = 0;
+  for (let i = 0; i < 9; i++) {
+    soma += cpf[i] * (10 - i);
+  }
+  let resto = soma % 11;
+  const digito1 = resto < 2 ? 0 : 11 - resto;
+
+  // Calcula segundo dígito verificador
+  soma = 0;
+  for (let i = 0; i < 10; i++) {
+    const peso = i === 9 ? digito1 : cpf[i];
+    soma += peso * (11 - i);
+  }
+  resto = soma % 11;
+  const digito2 = resto < 2 ? 0 : 11 - resto;
+
+  return cpf.join('') + digito1 + digito2;
+};

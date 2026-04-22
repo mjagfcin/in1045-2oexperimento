@@ -1,1 +1,94 @@
-import { Given, When, Then, Before } from '@cucumber/cucumber';\nimport { apiClient, contextoTeste, limparBanco } from './helpers';\n\nBefore(async () => {\n  await limparBanco();\n});\n\nGiven('que o banco de dados está limpo', async () => {\n  await limparBanco();\n});\n\nGiven('que existe um aluno com CPF {string}', async (cpf: string) => {\n  const nomeAluno = `Aluno com CPF ${cpf}`;\n  const response = await apiClient.post('/alunos', {\n    nome: nomeAluno,\n    cpf: cpf.replace(/\\./g, '').replace(/-/g, ''),\n    email: `aluno+${cpf}@test.com`,\n  });\n  contextoTeste.alunos[cpf] = response.data;\n});\n\nWhen(\n  'eu cadastro um aluno com nome {string}, CPF {string} e email {string}',\n  async (nome: string, cpf: string, email: string) => {\n    try {\n      const response = await apiClient.post('/alunos', {\n        nome,\n        cpf: cpf.replace(/\\./g, '').replace(/-/g, ''),\n        email,\n      });\n      contextoTeste.respostaAtual = response.data;\n      contextoTeste.alunos[nome] = response.data;\n      contextoTeste.erroAtual = null;\n    } catch (error: any) {\n      contextoTeste.erroAtual = error.response?.data;\n    }\n  }\n);\n\nWhen('eu tento cadastrar outro aluno com CPF {string}', async (cpf: string) => {\n  try {\n    const response = await apiClient.post('/alunos', {\n      nome: `Segundo Aluno`,\n      cpf: cpf.replace(/\\./g, '').replace(/-/g, ''),\n      email: `segundo@test.com`,\n    });\n    contextoTeste.respostaAtual = response.data;\n    contextoTeste.erroAtual = null;\n  } catch (error: any) {\n    contextoTeste.erroAtual = error.response?.data;\n  }\n});\n\nWhen('eu tento cadastrar um aluno com CPF {string}', async (cpf: string) => {\n  try {\n    const response = await apiClient.post('/alunos', {\n      nome: 'Teste',\n      cpf: cpf.replace(/\\./g, '').replace(/-/g, ''),\n      email: 'teste@test.com',\n    });\n    contextoTeste.respostaAtual = response.data;\n    contextoTeste.erroAtual = null;\n  } catch (error: any) {\n    contextoTeste.erroAtual = error.response?.data;\n  }\n});\n\nThen('o aluno {string} deve aparecer na lista de alunos', async (nome: string) => {\n  const response = await apiClient.get('/alunos');\n  const alunoEncontrado = response.data.some((a: any) => a.nome === nome);\n  if (!alunoEncontrado) {\n    throw new Error(`Aluno ${nome} não encontrado na lista`);\n  }\n});\n\nThen('o total de alunos deve ser {int}', async (total: number) => {\n  const response = await apiClient.get('/alunos');\n  if (response.data.length !== total) {\n    throw new Error(`Esperado ${total} alunos, mas encontrado ${response.data.length}`);\n  }\n});\n\nThen('devo receber um erro de CPF duplicado', () => {\n  if (!contextoTeste.erroAtual || !contextoTeste.erroAtual.message.includes('já cadastrado')) {\n    throw new Error('Erro de CPF duplicado não recebido');\n  }\n});\n\nThen('devo receber um erro de CPF inválido', () => {\n  if (!contextoTeste.erroAtual) {\n    throw new Error('Erro de CPF inválido não recebido');\n  }\n});
+import { Given, When, Then, Before } from '@cucumber/cucumber';
+import { apiClient, contextoTeste, limparBanco } from './helpers';
+
+Before(async () => {
+  await limparBanco();
+});
+
+Given('que o banco de dados está limpo', async () => {
+  await limparBanco();
+});
+
+Given('que existe um aluno com CPF {string}', async (cpf: string) => {
+  const nomeAluno = `Aluno com CPF ${cpf}`;
+  const response = await apiClient.post('/alunos', {
+    nome: nomeAluno,
+    cpf: cpf.replace(/\./g, '').replace(/-/g, ''),
+    email: `aluno+${cpf}@test.com`,
+  });
+  contextoTeste.alunos[cpf] = response.data;
+});
+
+When(
+  'eu cadastro um aluno com nome {string}, CPF {string} e email {string}',
+  async (nome: string, cpf: string, email: string) => {
+    try {
+      const response = await apiClient.post('/alunos', {
+        nome,
+        cpf: cpf.replace(/\./g, '').replace(/-/g, ''),
+        email,
+      });
+      contextoTeste.respostaAtual = response.data;
+      contextoTeste.alunos[nome] = response.data;
+      contextoTeste.erroAtual = null;
+    } catch (error: any) {
+      contextoTeste.erroAtual = error.response?.data;
+    }
+  }
+);
+
+When('eu tento cadastrar outro aluno com CPF {string}', async (cpf: string) => {
+  try {
+    const response = await apiClient.post('/alunos', {
+      nome: `Segundo Aluno`,
+      cpf: cpf.replace(/\./g, '').replace(/-/g, ''),
+      email: `segundo@test.com`,
+    });
+    contextoTeste.respostaAtual = response.data;
+    contextoTeste.erroAtual = null;
+  } catch (error: any) {
+    contextoTeste.erroAtual = error.response?.data;
+  }
+});
+
+When('eu tento cadastrar um aluno com CPF {string}', async (cpf: string) => {
+  try {
+    const response = await apiClient.post('/alunos', {
+      nome: 'Teste',
+      cpf: cpf.replace(/\./g, '').replace(/-/g, ''),
+      email: 'teste@test.com',
+    });
+    contextoTeste.respostaAtual = response.data;
+    contextoTeste.erroAtual = null;
+  } catch (error: any) {
+    contextoTeste.erroAtual = error.response?.data;
+  }
+});
+
+Then('o aluno {string} deve aparecer na lista de alunos', async (nome: string) => {
+  const response = await apiClient.get('/alunos');
+  const alunoEncontrado = response.data.some((a: any) => a.nome === nome);
+  if (!alunoEncontrado) {
+    throw new Error(`Aluno ${nome} não encontrado na lista`);
+  }
+});
+
+Then('o total de alunos deve ser {int}', async (total: number) => {
+  const response = await apiClient.get('/alunos');
+  if (response.data.length !== total) {
+    throw new Error(`Esperado ${total} alunos, mas encontrado ${response.data.length}`);
+  }
+});
+
+Then('devo receber um erro de CPF duplicado', () => {
+  if (!contextoTeste.erroAtual || !contextoTeste.erroAtual.message.includes('já cadastrado')) {
+    throw new Error('Erro de CPF duplicado não recebido');
+  }
+});
+
+Then('devo receber um erro de CPF inválido', () => {
+  if (!contextoTeste.erroAtual || contextoTeste.erroAtual.code !== 'VALIDACAO_ERRO' ||
+      !contextoTeste.erroAtual.errors?.some((e: any) => e.message?.includes('CPF inválido'))) {
+    throw new Error('Erro de CPF inválido não recebido');
+  }
+});
